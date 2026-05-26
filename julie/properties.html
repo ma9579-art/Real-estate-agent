@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Properties | Julie Ellis Lovett</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="index.html" class="logo">Julie Ellis <em>Lovett</em></a>
+    <ul class="nav-links">
+      <li class="hide-mobile"><a href="index.html">Home</a></li>
+      <li class="hide-mobile"><a href="listings.html">Listings</a></li>
+      <li class="hide-mobile"><a href="properties.html" class="active">Map</a></li>
+      <li class="hide-mobile"><a href="index.html#about">About</a></li>
+      <li class="hide-mobile"><a href="index.html#contact">Contact</a></li>
+      <li><a href="index.html#contact" class="btn">Let's Talk</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="properties-page">
+  <div class="properties-header">
+    <div class="properties-header-top">
+      <div>
+        <div class="section-eyebrow">Current Listings</div>
+        <h1>Properties on the Westside.</h1>
+        <p>Explore Julie's active listings across Santa Monica, Redondo Beach, and the wider Westside. Click any marker &mdash; or any card &mdash; to see details.</p>
+      </div>
+      <div class="view-toggle" role="tablist" aria-label="View switcher">
+        <a href="listings.html">Gallery</a>
+        <a href="properties.html" class="active">Map</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="split-view">
+    <aside class="property-list" id="propertyList">
+      <div class="property-list-inner">
+        <div class="property-list-count" id="propertyCount">4 Properties</div>
+        <!-- Cards injected by JS -->
+      </div>
+    </aside>
+
+    <div class="map-wrap">
+      <div id="map"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">Julie Ellis <em>Lovett</em></div>
+      <p class="footer-tag">Luxury residential, income &amp; commercial real estate on the Westside of Los Angeles. Three decades of trusted representation.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a href="index.html">Home</a>
+      <a href="listings.html">Listings</a>
+      <a href="properties.html">Map</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="tel:+13105707593">(310) 570-7593</a>
+      <a href="mailto:julie@julielovett.com">julie@julielovett.com</a>
+      <p>1608 Montana Avenue<br />Santa Monica, CA 90403</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>&copy; 2025 Julie Ellis Lovett</div>
+    <div>Coldwell Banker Global Luxury &middot; DRE# 00803205</div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+  const properties = [
+    {
+      id: 'p1',
+      tag: 'Oceanfront Condo',
+      price: '$2,795,000',
+      address: '701 Ocean Ave #111, Santa Monica',
+      beds: 2, baths: 3, sqft: '1,924',
+      lat: 34.01535, lng: -118.49845,
+      img: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'p2',
+      tag: 'Oceanfront Lease',
+      price: '$11,500 / mo',
+      address: '701 Ocean Ave #102, Santa Monica',
+      beds: 2, baths: 2.5, sqft: '1,700',
+      lat: 34.01528, lng: -118.49858,
+      img: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'p3',
+      tag: 'Income Property',
+      price: '$1,725,000',
+      address: '2517 Curtis Ave, Redondo Beach',
+      beds: 3, baths: 3, sqft: '2,015',
+      lat: 33.86935, lng: -118.37565,
+      img: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=800&q=80'
+    },
+    {
+      id: 'p4',
+      tag: 'Income Property',
+      price: '$2,485,000',
+      address: '2517 20th St, Santa Monica',
+      beds: 7, baths: 5, sqft: '3,219',
+      lat: 34.02355, lng: -118.47340,
+      img: 'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=800&q=80'
+    }
+  ];
+
+  // --- Map setup ---
+  const map = L.map('map', { scrollWheelZoom: true, zoomControl: true })
+    .setView([34.0, -118.45], 11);
+
+  // Soft, low-saturation tile layer — Carto "Positron" works well with cream UI
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; OpenStreetMap &copy; CARTO',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Update the count
+  document.getElementById('propertyCount').textContent =
+    properties.length + ' ' + (properties.length === 1 ? 'Property' : 'Properties');
+
+  const markersById = {};
+  const cardsById = {};
+
+  function setActive(id) {
+    Object.keys(cardsById).forEach(k => cardsById[k].classList.remove('active'));
+    Object.keys(markersById).forEach(k => {
+      const el = markersById[k].getElement();
+      if (el) {
+        const dot = el.querySelector('.marker-dot');
+        if (dot) dot.classList.remove('active');
+      }
+    });
+    if (cardsById[id]) cardsById[id].classList.add('active');
+    if (markersById[id]) {
+      const el = markersById[id].getElement();
+      if (el) {
+        const dot = el.querySelector('.marker-dot');
+        if (dot) dot.classList.add('active');
+      }
+    }
+  }
+
+  // Build markers + popups + cards
+  const listInner = document.querySelector('.property-list-inner');
+
+  properties.forEach(p => {
+    // Custom marker
+    const icon = L.divIcon({
+      className: 'custom-marker',
+      html: '<div class="marker-dot"></div>',
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    });
+
+    const popupHtml = `
+      <div class="popup-card">
+        <img src="${p.img}" alt="${p.address}" />
+        <div class="popup-card-body">
+          <div class="popup-card-tag">${p.tag}</div>
+          <div class="popup-card-price">${p.price}</div>
+          <div class="popup-card-address">${p.address}</div>
+          <div class="popup-card-meta">${p.beds} Beds &middot; ${p.baths} Baths &middot; ${p.sqft} Sq Ft</div>
+        </div>
+      </div>
+    `;
+
+    const marker = L.marker([p.lat, p.lng], { icon })
+      .addTo(map)
+      .bindPopup(popupHtml, { offset: [0, -8], closeButton: true });
+
+    marker.on('click', () => setActive(p.id));
+
+    markersById[p.id] = marker;
+
+    // Card in list
+    const card = document.createElement('button');
+    card.className = 'property-card';
+    card.id = p.id;
+    card.type = 'button';
+    card.innerHTML = `
+      <img class="property-card-img" src="${p.img}" alt="${p.address}" />
+      <div class="property-card-body">
+        <div class="property-card-tag">${p.tag}</div>
+        <div class="property-card-price">${p.price}</div>
+        <div class="property-card-address">${p.address}</div>
+        <div class="property-card-meta">${p.beds} Beds &middot; ${p.baths} Baths &middot; ${p.sqft} Sq Ft</div>
+      </div>
+    `;
+    card.addEventListener('click', () => {
+      setActive(p.id);
+      map.flyTo([p.lat, p.lng], 15, { duration: 0.8 });
+      marker.openPopup();
+    });
+    listInner.appendChild(card);
+    cardsById[p.id] = card;
+  });
+
+  // Fit bounds to show all properties on load
+  const group = L.featureGroup(Object.values(markersById));
+  map.fitBounds(group.getBounds(), { padding: [50, 50] });
+
+  // Handle deep-link from home page (e.g. properties.html#p3)
+  if (window.location.hash) {
+    const id = window.location.hash.replace('#', '');
+    const target = properties.find(p => p.id === id);
+    if (target) {
+      setTimeout(() => {
+        setActive(id);
+        map.flyTo([target.lat, target.lng], 15, { duration: 0.6 });
+        markersById[id].openPopup();
+        cardsById[id].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 300);
+    }
+  }
+</script>
+
+</body>
+</html>
